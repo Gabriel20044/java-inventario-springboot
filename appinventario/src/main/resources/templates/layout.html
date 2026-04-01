@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.w3.org/1999/xhtml"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">   
+      
+<head th:fragment="head">
+    <meta charset="UTF-8">
+    <title>Abarromax - Sistema</title>
+    <link th:href="@{/css/bootstrap/bootstrap.css}" rel="stylesheet"/>
+    <link th:href="@{/css/custom.css}" rel="stylesheet"/>
+	<link th:href="@{/css/mantenimientos.css}" rel="stylesheet"/>
+	<link th:href="@{/css/formularios.css}" rel="stylesheet" >
+    <script th:src="@{/js/bootstrap/bootstrap.bundle.js}" type="application/javascript"></script>
+</head>
+
+<body>
+
+<nav th:fragment="menu" class="navbar navbar-expand-lg bg-warning shadow-sm">
+    <div class="container-fluid">
+        <div class="navbar-brand" href="#">
+            <img th:src="@{/images/logo.png}" alt="Logo" style="height: 40px; width: auto;" class="d-inline-block align-text-top">
+        </div>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarSupportedContent">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+				<li class="nav-item">
+				    <a class="nav-link" th:href="@{/auth/login-success}">Inicio</a>
+				</li>
+				
+				<li class="nav-item dropdown">
+				    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+				        Seguridad
+				    </a>
+				    <ul class="dropdown-menu">
+				        <li sec:authorize="hasAnyRole('ADMIN', 'VENDEDOR')"><a class="dropdown-item" th:href="@{/seguridad/index}">Gestionar usuarios</a></li>
+				    </ul>
+				</li>
+				
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        Inventario
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li sec:authorize="hasAnyRole('ADMIN', 'VENDEDOR')"><a class="dropdown-item" th:href="@{/inventario}">Gestionar inventario</a></li>
+                    </ul>
+                </li>
+				
+				<li class="nav-item dropdown">
+				    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+				        Compras
+				    </a>
+				    <ul class="dropdown-menu">
+				        <li sec:authorize="hasAnyRole('ADMIN')"><a class="dropdown-item" th:href="@{/compras}">Registrar compra</a></li>
+				    </ul>
+				</li>
+				
+				
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        Pedidos
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li sec:authorize="hasAnyRole('ADMIN', 'VENDEDOR')"><a class="dropdown-item" th:href="@{/pedidos}">Gestionar pedidos</a></li>
+                    </ul>
+                </li>
+            </ul>
+            
+			<!-- Cerrar sesión directo -->
+			<form th:action="@{/auth/logout}" method="post" style="display: inline;">
+			    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+			    <button type="submit" class="btn btn-outline-danger me-2">Cerrar sesión</button>
+			</form>
+        </div>
+    </div>
+</nav>
+
+</body>
+</html>

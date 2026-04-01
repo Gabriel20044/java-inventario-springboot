@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout::head}">
+    <link rel="stylesheet" th:href="@{/css/formularios.css}">
+</head>
+<body class="pagina-formulario">
+    <nav th:replace="~{layout::menu}"></nav>
+
+    <!-- Contenedor principal del formulario (estilo ABARROMAX) -->
+    <div class="formulario-principal mx-auto mt-4">
+        <div class="formulario-titulo">
+            <h2>Registrar Nuevo Pedido</h2>
+        </div>
+        <div class="formulario-contenido">
+            <form th:action="@{/pedidos}" th:object="${pedido}" method="post">
+
+                <!-- ID Cliente -->
+                <div class="mb-3">
+                    <label class="form-label">ID del Cliente (DNI/RUC)</label>
+                    <input type="text" class="form-control" th:field="*{idcliente}" required 
+                           placeholder="Ej: 71234567 o 20123456789" />
+                    <div class="form-text">Documento de identidad del cliente</div>
+                </div>
+
+                <!-- Fecha del pedido -->
+                <div class="mb-3">
+                    <label class="form-label">Fecha del Pedido</label>
+                    <input type="date" class="form-control" th:field="*{fechapedido}" required />
+                </div>
+
+                <!-- Estado del pedido -->
+                <div class="mb-3">
+                    <label class="form-label">Estado del Pedido</label>
+                    <select class="form-select" th:field="*{estadopedido}" required>
+                        <option value="">-- Seleccionar --</option>
+                        <option value="Pendiente">Pendiente</option>
+                        <option value="Procesado">Procesado</option>
+                        <option value="Entregado">Entregado</option>
+                        <option value="Cancelado">Cancelado</option>
+                    </select>
+                </div>
+
+                <!-- Método del pedido -->
+                <div class="mb-3">
+                    <label class="form-label">Método del Pedido</label>
+                    <select class="form-select" th:field="*{metodopedido}" required>
+                        <option value="">-- Seleccionar --</option>
+                        <option value="Presencial">Presencial</option>
+                        <option value="Online">Online</option>
+                    </select>
+                </div>
+
+                <!-- Tipo de comprobante -->
+                <div class="mb-3">
+                    <label class="form-label">Tipo de Comprobante</label>
+                    <select class="form-select" th:field="*{tipocomprobante}" required>
+                        <option value="">-- Seleccionar --</option>
+                        <option value="Boleta">Boleta</option>
+                        <option value="Factura">Factura</option>
+                    </select>
+                </div>
+
+                <!-- Total (editable por ahora) -->
+                <div class="mb-3">
+                    <label class="form-label">Total (S/.)</label>
+                    <input type="number" class="form-control" th:field="*{total}" step="0.01" min="0" 
+                           placeholder="0.00" />
+                    <div class="form-text">Ingresa el total del pedido (sin detalle por ahora)</div>
+                </div>
+
+                <!-- Botones -->
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-success">Registrar Pedido</button>
+                    <a th:href="@{/pedidos}" class="btn btn-outline-secondary">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</body>
+</html>

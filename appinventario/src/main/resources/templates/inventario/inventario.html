@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.w3.org/1999/xhtml">
+<head th:replace="~{layout::head}"></head>
+<body>
+<nav th:replace="~{layout::menu}"></nav>
+
+<!-- Contenedor centrado -->
+<div class="crud-container mx-5 mt-3">
+    <div class="crud-card">
+        <!-- Encabezado actualizado: título + (Agregar + Selector) -->
+        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <h5 class="mb-0">Mantenimiento de Inventario</h5>
+            <div class="d-flex align-items-center gap-2">
+                <a th:href="@{/inventario/crear}" class="btn btn-agregar-abarromax">+ Nuevo</a>
+                <div class="d-flex align-items-center" style="font-size: 1 rem;">
+					<label for="pageSize" class="mb-0 me-1" style="font-size: 0.95rem;">Resultados:</label>
+					<select id="pageSize" class="form-select form-select-sm shadow-none" style="width: auto; font-size: 0.85rem;">
+					    <option value="5" th:selected="${tamanioPagina == 5}">5</option>
+					    <option value="10" th:selected="${tamanioPagina == 10}">10</option>
+					    <option value="25" th:selected="${tamanioPagina == 25}">25</option>
+					</select>
+                </div>
+            </div>
+        </div>
+	
+	
+    <div class="card-body">
+        <div id="divmensaje"></div>
+        <table id="producto" class="table table-crud">
+            <thead>
+               <tr>
+                <th class="d-none" scope="col">ID Producto</th>
+                <th scope="col">Codigo del producto</th>
+                <th scope="col">Nombre</th>
+                <th scope="col">Descripcion</th>
+                <th scope="col">Categoría</th>
+                <th scope="col">Stock Actual</th>
+                <th scope="col">Precio unitario</th>
+                <th scope="col">Activo</th>
+
+            </tr> 
+            </thead>
+            <tbody>
+ 	 <tr th:each="producto : ${productoList}">
+                <td class = "d-none" th:text="${producto.idproducto}"></td>
+                <td th:text="${producto.codProducto}"></td>
+                <td th:text="${producto.nombre}"></td>
+                <td th:text="${producto.descripcion}"></td>
+				<td th:text="${producto.nombreCategoria != null ? producto.nombreCategoria : 'Sin categoría'}"></td>
+                <td th:text="${producto.stockActual}"></td>
+                <td th:text="${producto.precioUnitario}"></td>
+                <td th:text="${producto.activo ? 'Sí' : 'No'}"></td>
+
+
+				<td>
+				    <a th:href="@{/inventario/editar/{id}(id=${producto.idproducto})}" 
+				       class="btn btn-secondary btn-accion">Editar</a>
+
+				    <form th:action="@{/inventario/eliminar/{id}(id=${producto.idproducto})}" 
+				          method="post" style="display:inline;"
+				          onsubmit="return confirm('¿Estás seguro de eliminar este producto?');">
+				        <button type="submit" class="btn btn-danger btn-accion">Eliminar</button>
+				    </form>
+				</td>
+            </tr>
+            </tbody>
+        </table>
+		
+		<!-- Paginador -->
+		<div class="paginador-abarromax d-flex justify-content-center align-items-center gap-1">
+		    <!-- Botón "Primero" -->
+		    <a th:href="@{/inventario(page=0,size=${tamanioPagina})}"
+		       th:classappend="${paginaActual == 0} ? 'disabled'"
+		       class="btn btn-sm btn-outline-secondary">
+		        « Primero
+		    </a>
+
+		    <!-- Botón "Anterior" -->
+		    <a th:href="@{/inventario(page=${paginaActual - 1},size=${tamanioPagina})}"
+		       th:classappend="${paginaActual == 0} ? 'disabled'"
+		       class="btn btn-sm btn-outline-secondary">
+		        ‹ Anterior
+		    </a>
+
+		    <!-- Números de página -->
+		    <div class="d-flex gap-1">
+		        <!-- Mostrar 5 números de página centrados alrededor de la página actual -->
+		        <th:block th:each="i : ${#numbers.sequence(1, totalPaginas)}">
+		            <a th:href="@{/inventario(page=${i - 1},size=${tamanioPagina})}"
+		               th:classappend="${paginaActual == i - 1} ? 'btn-primary' : 'btn-outline-secondary'"
+		               th:class="'btn btn-sm'"
+		               th:text="${i}"
+		               th:if="${i >= paginaActual - 2 and i <= paginaActual + 5 and i <= totalPaginas and i >= 1}">
+		            </a>
+		        </th:block>
+		    </div>
+
+		    <!-- Botón "Siguiente" -->
+		    <a th:href="@{/inventario(page=${paginaActual + 1},size=${tamanioPagina})}"
+		       th:classappend="${paginaActual == totalPaginas - 1} ? 'disabled'"
+		       class="btn btn-sm btn-outline-secondary">
+		        Siguiente ›
+		    </a>
+
+		    <!-- Botón "Último" -->
+		    <a th:href="@{/inventario(page=${totalPaginas - 1},size=${tamanioPagina})}"
+		       th:classappend="${paginaActual == totalPaginas - 1} ? 'disabled'"
+		       class="btn btn-sm btn-outline-secondary">
+		        Último »
+		    </a>
+		</div>
+		
+		
+    </div>
+</div>
+
+<script>
+    document.getElementById('pageSize').addEventListener('change', function() {
+        const size = this.value;
+        const url = new URL(window.location.origin + window.location.pathname);
+        url.searchParams.set('page', '0'); // siempre reinicia a página 1
+        url.searchParams.set('size', size);
+        window.location.href = url.toString();
+    });
+</script>
+
+</body>
+</html>

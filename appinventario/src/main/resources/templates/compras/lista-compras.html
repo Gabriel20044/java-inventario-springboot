@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout::head}"></head>
+<body>
+<nav th:replace="~{layout::menu}"></nav>
+
+<div class="crud-container mx-5 mt-3">
+    <div class="crud-card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Registro de Compras</h5>
+            <a th:href="@{/compras/crear}" class="btn btn-agregar-abarromax">+ Nueva Compra</a>
+        </div>
+
+        <div class="card-body">
+            <table class="table table-crud">
+                <thead>
+                    <tr>
+                        <th scope="col">Serie</th>
+                        <th scope="col">Número</th>
+                        <th scope="col">Fecha</th>
+                        <th scope="col">Proveedor</th>
+                        <th scope="col">Estado</th>
+                        <th scope="col" class="d-none">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="compra : ${compraList}">
+                        <td th:text="${compra.serie}"></td>
+                        <td th:text="${compra.numero}"></td>
+                        <td th:text="${compra.fechaCompra}"></td>
+                        <td th:text="${compra.nombreProveedor}"></td>
+                        <td th:text="${compra.estadoTexto}"></td>
+                        <td class="d-none">
+                            <a th:href="@{/compras/editar/{id}(id=${compra.idCompra})}" class="btn btn-secondary btn-accion">Editar</a>
+                            <form th:action="@{/compras/eliminar/{id}(id=${compra.idCompra})}" method="post" style="display:inline;" onsubmit="return confirm('¿Eliminar esta compra?');">
+                                <button type="submit" class="btn btn-danger btn-accion">Eliminar</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

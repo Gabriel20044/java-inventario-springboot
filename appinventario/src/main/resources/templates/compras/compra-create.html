@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout::head}">
+    <link rel="stylesheet" th:href="@{/css/formularios.css}">
+</head>
+<body class="pagina-formulario">
+    <nav th:replace="~{layout::menu}"></nav>
+
+    <div class="formulario-principal mx-auto mt-4" style="max-width: 900px; padding: 0 1rem;">
+        <div class="formulario-titulo">
+            <h2>Registrar Nueva Compra</h2>
+        </div>
+        <div class="formulario-contenido">
+            <form th:action="@{/compras}" th:object="${compra}" method="post" id="formCompra">
+
+                <input type="hidden" th:field="*{usrReg}" />
+                <input type="hidden" th:field="*{fecReg}" />
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Serie</label>
+                        <input type="text" class="form-control" th:field="*{serie}" required maxlength="5" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Número</label>
+                        <input type="text" class="form-control" th:field="*{numero}" required maxlength="15" />
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Fecha de Compra</label>
+                    <input type="date" class="form-control" th:field="*{fechaCompra}" required />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Proveedor</label>
+                    <select class="form-select" th:field="*{idProveedor}" required>
+                        <option value="">-- Seleccionar --</option>
+                        <option th:each="prov : ${proveedorList}"
+                                th:value="${prov.idproveedor}"
+                                th:text="${prov.razonSocial}"></option>
+                    </select>
+                </div>
+
+                <div class="mb-3 d-none">
+                    <label class="form-label">Estado</label>
+                    <select class="form-select" th:field="*{estado}" required>
+                        <option value="1">Activo</option>
+                        <option value="0">Anulado</option>
+                    </select>
+                </div>
+
+
+                <div class="card mb-4">
+                    <div class="card-header bg-light">
+                        <h6 class="mb-0">Agregar Producto</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Producto</label>
+                                <select id="selectProducto" class="form-select">
+                                    <option value="">-- Seleccionar --</option>
+                                    <option th:each="prod : ${productoList}"
+                                            th:value="${prod.idproducto}"
+                                            th:text="${prod.nombre}"></option>
+                                </select>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Cantidad</label>
+                                <input type="number" id="inputCantidad" class="form-control" step="0.01" min="0.01" value="1" />
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Precio (S/.)</label>
+                                <input type="number" id="inputPrecio" class="form-control" step="0.01" value="0.00" />
+                            </div>
+                        </div>
+                        <button type="button" id="btnAgregar" class="btn btn-primary">Agregar a la Compra</button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header bg-light">
+                        <h6 class="mb-0">Productos en la Compra</h6>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-sm" id="tablaDetalle">
+                            <thead>
+                                <tr>
+                                    <th>Producto</th>
+                                    <th class="text-end">Cantidad</th>
+                                    <th class="text-end">Precio</th>
+                                    <th class="text-end">Subtotal</th>
+                                    <th class="text-end">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbodyDetalle">
+
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="3" class="text-end fw-bold">Total:</td>
+                                    <td class="text-end" id="totalCompra">S/ 0.00</td>
+                                    <td></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                        
+
+                        <input type="hidden" name="detalleJson" id="detalleJson" required />
+                    </div>
+                </div>
+
+
+                <div class="d-flex gap-2 mt-3">
+                    <button type="submit" class="btn btn-success">Registrar Compra</button>
+                    <a th:href="@{/compras}" class="btn btn-outline-secondary">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+	<script>
+
+	    const productosData = [];
+
+	    /*[[${productoList}]]*/ false && (productosData.push.apply(productosData, []));
+	    
+	    const productosMap = {};
+	    if (Array.isArray(productosData)) {
+	        productosData.forEach(p => {
+	            productosMap[p.idproducto] = {
+	                nombre: p.nombre || 'Producto sin nombre',
+	                precio: parseFloat(p.precioUnitario) || 0.00
+	            };
+	        });
+	    }
+	    window.productosMap = productosMap;
+
+		
+		
+	    let detalle = [];
+
+	    document.getElementById('btnAgregar').addEventListener('click', function() {
+			
+			
+			console.log("HOLA");
+			
+			
+			const select = document.getElementById('selectProducto');
+
+			const idProducto = select.value;
+			const nombreProducto = select.options[select.selectedIndex].text;
+			
+			
+	        const cantidad = parseFloat(document.getElementById('inputCantidad').value);
+	        const precio = parseFloat(document.getElementById('inputPrecio').value);
+	        
+	        if (!idProducto || isNaN(cantidad) || isNaN(precio) || cantidad <= 0 || precio <= 0) {
+	            alert('Por favor, completa todos los campos correctamente.');
+	            return;
+	        }
+	        
+	        const producto = window.productosMap[idProducto]; 
+	        const subtotal = (cantidad * precio).toFixed(2);
+	        
+	        detalle.push({
+	            idProducto: parseInt(idProducto),
+	            cantidad: cantidad,
+	            precio: precio
+	        });
+	        
+	        const tbody = document.getElementById('tbodyDetalle');
+	        const row = tbody.insertRow();
+	        row.innerHTML = `
+	            <td>${nombreProducto}</td>
+	            <td class="text-end">${cantidad.toFixed(2)}</td>
+	            <td class="text-end">S/ ${precio.toFixed(2)}</td>
+	            <td class="text-end">S/ ${subtotal}</td>
+	            <td class="text-end">
+	                <button type="button" class="btn btn-sm btn-danger" 
+	                        onclick="eliminarFila(this, ${detalle.length - 1})">
+	                    Eliminar
+	                </button>
+	            </td>
+	        `;
+	        
+	        actualizarTotal();
+	        document.getElementById('selectProducto').value = '';
+	        document.getElementById('inputCantidad').value = '1';
+	        document.getElementById('inputPrecio').value = '0.00';
+	    });
+
+	    function eliminarFila(btn, index) {
+	        detalle.splice(index, 1);
+	        btn.closest('tr').remove();
+	        actualizarTotal();
+	    }
+
+	    function actualizarTotal() {
+	        let total = 0;
+	        detalle.forEach(item => {
+	            total += item.cantidad * item.precio;
+	        });
+	        document.getElementById('totalCompra').textContent = 'S/ ' + total.toFixed(2);
+	        document.getElementById('detalleJson').value = JSON.stringify(detalle);
+	    }
+
+	    document.getElementById('formCompra').addEventListener('submit', function(e) {
+	        if (detalle.length === 0) {
+	            e.preventDefault();
+	            alert('Debes agregar al menos un producto a la compra.');
+	            return false;
+	        }
+	    });
+	</script>
+</body>
+</html>
